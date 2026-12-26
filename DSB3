@@ -1,0 +1,71 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define SIZE 20
+
+struct Part {
+    char partNo[20], name[30], modelNo[20], desc[100];
+    struct Part *next;
+} *table[SIZE], *prev;
+int i;
+
+int hash(char key[]) {
+    int sum = 0;
+    for (i = 0; key[i]; i++) sum += key[i];
+    return sum % SIZE;
+}
+
+struct Part *findPart() {
+    char key[20];
+    printf("Enter Part Number or Model Number: ");
+    scanf("%19s", key);
+    for (i = 0; i < SIZE; i++) {
+        prev = NULL;
+        for (struct Part *p = table[i]; p; prev = p, p = p->next)
+            if (!strcmp(p->partNo, key) || !strcmp(p->modelNo, key))
+                return p;
+    }
+    puts("Part not found.");
+    return NULL;
+}
+
+void addPart() {
+    struct Part *p = malloc(sizeof *p);
+    printf("Enter Part Number: ");  scanf("%19s", p->partNo);
+    printf("Enter Part Name: ");    scanf(" %29[^\n]", p->name);
+    printf("Enter Model Number: "); scanf("%19s", p->modelNo);
+    printf("Enter Description: ");  scanf(" %99[^\n]", p->desc);
+    int index = hash(p->partNo);
+    p->next = table[index];
+    table[index] = p;
+    puts("Part added successfully.");
+}
+
+void removePart() {
+    struct Part *p = findPart();
+    if (!p) return;
+    if (prev) prev->next = p->next;
+    else table[i] = p->next;
+    free(p);
+    puts("Part removed successfully.");
+}
+
+void searchPart() {
+    struct Part *p = findPart();
+    if (!p) return;
+    printf("\nPart Number : %s\nPart Name : %s\nModel Number: %s\nDescription : %s\n",
+           p->partNo, p->name, p->modelNo, p->desc);
+}
+
+int main() {
+    int choice;
+    while (1) {
+        printf("\n1.Add Part\n2.Remove Part\n3.Search Part\n4.Exit\nEnter choice: ");
+        scanf("%d", &choice);
+        if (choice == 1) addPart();
+        else if (choice == 2) removePart();
+        else if (choice == 3) searchPart();
+        else if (choice == 4) return 0;
+        else puts("Invalid choice!");
+    }
+}
